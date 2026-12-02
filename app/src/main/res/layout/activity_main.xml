@@ -21,6 +21,15 @@
             android:textColor="?android:attr/textColorPrimary"
             android:textSize="36sp" />
 
+        <Switch
+            android:id="@+id/enabled"
+            style="@style/Card"
+            android:minHeight="72dp"
+            android:paddingHorizontal="20dp"
+            android:text="@string/enabled"
+            android:textColor="?android:attr/textColorPrimary"
+            android:textSize="17sp" />
+
         <LinearLayout
             style="@style/Card"
             android:gravity="center_horizontal"

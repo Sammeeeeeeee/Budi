@@ -93,6 +93,7 @@ class BudsService : Service() {
             val action = pending.removeFirst()
             when {
                 !ready -> Unit
+                action == ACTION_CONNECTED && !Enabled.get(this) -> Unit
                 action == ACTION_CONNECTED -> {
                     starting++
                     Follow.start(this, Buds.samsungPlugins(this)) {

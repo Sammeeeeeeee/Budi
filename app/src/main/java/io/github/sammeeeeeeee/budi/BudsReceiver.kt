@@ -11,7 +11,7 @@ class BudsReceiver : BroadcastReceiver() {
         val device = intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java) ?: return
         val transport = intent.getIntExtra(BluetoothDevice.EXTRA_TRANSPORT, BluetoothDevice.TRANSPORT_BREDR)
         if (transport != BluetoothDevice.TRANSPORT_BREDR || !Buds.isBuds(device)) return
-        if (Buds.samsungPlugins(context).isEmpty()) return
+        if (!Enabled.get(context) || Buds.samsungPlugins(context).isEmpty()) return
         when (intent.action) {
             BluetoothDevice.ACTION_ACL_CONNECTED -> BudsService.connected(context)
             BluetoothDevice.ACTION_ACL_DISCONNECTED -> BudsService.disconnected(context)

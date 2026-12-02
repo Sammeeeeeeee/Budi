@@ -7,6 +7,9 @@
     <string name="mode_ambient">Ambient sound</string>
     <string name="mode_adaptive">Adaptive</string>
 
+    <string name="enabled">Show in status bar</string>
+    <string name="status_off">Turned off</string>
+    <string name="status_off_detail">Turn Budi on to show your buds\' mode.</string>
     <string name="status_idle">Not running</string>
     <string name="status_idle_detail">Budi starts when your Galaxy Buds connect.</string>
     <string name="status_waiting">Waiting for your buds</string>

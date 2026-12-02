@@ -23,6 +23,8 @@ The buds accept one control link at a time. Opening one knocks Samsung's plugin 
 1. Install the APK from [Releases](../../releases) and open Budi.
 2. Allow **Nearby devices**, **Display over other apps**, **Shizuku** and **Battery**.
 
+To pause Budi, turn off **Show in status bar**. It stops following the buds and removes the icon until you turn it back on.
+
 You need a Samsung phone with Samsung's buds plugin, which installs when you pair the buds, and Shizuku running. Without root, Shizuku has to be started again after each reboot.
 
 If the icon is wrong or missing, tap **Report a problem › Copy** in Budi and share what it copies. It lists what the follower has seen lately.

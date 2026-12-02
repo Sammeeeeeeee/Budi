@@ -16,6 +16,7 @@ import android.provider.Settings
 import android.view.View
 import android.widget.Button
 import android.widget.ImageView
+import android.widget.Switch
 import android.widget.TextView
 import rikka.shizuku.Shizuku
 
@@ -38,6 +39,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        findViewById<Switch>(R.id.enabled).setOnCheckedChangeListener { _, on -> toggle(on) }
         Shizuku.addRequestPermissionResultListener(onShizukuPermission)
     }
 
@@ -50,6 +52,7 @@ class MainActivity : Activity() {
         super.onResume()
         matched = false
         ready = Follow.ready
+        findViewById<Switch>(R.id.enabled).isChecked = Enabled.get(this)
         renderStatus()
         renderRows()
         main.post(poll)
@@ -83,8 +86,22 @@ class MainActivity : Activity() {
         renderStatus()
     }
 
+    /** Turns Budi on or off. On, [match] starts the follower if the buds are connected. */
+    private fun toggle(on: Boolean) {
+        if (on == Enabled.get(this)) return
+        Enabled.set(this, on)
+        if (!on) Follow.stop(this)
+        matched = false
+        renderStatus()
+        refresh()
+    }
+
     /** Starts or stops the follower if Budi missed the buds connecting or disconnecting, and puts the icon right. */
     private fun match(mode: Int?) {
+        if (!Enabled.get(this)) {
+            if (mode != null) Follow.stop(this) else StatusIcon.hide()
+            return
+        }
         mode?.let(NoiseMode::of)?.let { StatusIcon.show(this, it) } ?: StatusIcon.hide()
         if (Buds.samsungPlugins(this).isEmpty()) return
         when (Buds.connected(this)) {
@@ -97,11 +114,13 @@ class MainActivity : Activity() {
     private fun renderStatus() {
         val mode = followed?.let(NoiseMode::of)
         val plugin = Buds.samsungPlugins(this).isNotEmpty()
+        val on = Enabled.get(this)
 
         val icon = findViewById<ImageView>(R.id.mode_icon)
-        icon.setImageResource(mode?.icon ?: R.drawable.ic_noise_unknown)
+        icon.setImageResource(mode?.takeIf { on }?.icon ?: R.drawable.ic_noise_unknown)
         findViewById<TextView>(R.id.mode_label).setText(
             when {
+                !on -> R.string.status_off
                 mode != null -> mode.label
                 followed != null -> R.string.status_waiting
                 !plugin -> R.string.status_no_plugin
@@ -110,6 +129,7 @@ class MainActivity : Activity() {
         )
         findViewById<TextView>(R.id.mode_detail).setText(
             when {
+                !on -> R.string.status_off_detail
                 mode != null -> R.string.status_following
                 followed != null -> R.string.status_waiting_detail
                 !plugin -> R.string.status_no_plugin_detail
@@ -170,6 +190,7 @@ class MainActivity : Activity() {
             "Display over other apps: ${if (Settings.canDrawOverlays(this)) "allowed" else "not allowed"}",
             "Shizuku: ${if (ready) "v${Shizuku.getVersion()}" else "not ready"}",
             "Buds connected: ${Buds.connected(this) ?: "unknown"}",
+            "Switched on: ${Enabled.get(this)}",
             "Follower mode: ${followed ?: "not running"}",
         ).joinToString("\n")
         val copy = { trace: String? ->

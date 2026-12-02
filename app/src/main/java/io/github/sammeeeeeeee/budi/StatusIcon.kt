@@ -173,7 +173,7 @@ class ModeReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val mode = NoiseMode.of(intent.getIntExtra(EXTRA_MODE, -1)) ?: return
         // A word from a follower that's on its way out mustn't bring the icon back.
-        if (Buds.connected(context) == false) StatusIcon.hide() else StatusIcon.show(context, mode)
+        if (!Enabled.get(context) || Buds.connected(context) == false) StatusIcon.hide() else StatusIcon.show(context, mode)
     }
 
     companion object {
