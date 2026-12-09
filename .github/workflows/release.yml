@@ -23,6 +23,13 @@ jobs:
         with:
           fetch-depth: 0 # a pushed tag's message becomes the release notes
 
+      - name: Refuse a release that is not on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          status=$(gh api "repos/$GITHUB_REPOSITORY/compare/main...$(git rev-parse HEAD)" --jq .status)
+          [[ $status == behind || $status == identical ]] || { echo "::error::This commit is not on main ($status). Merge first, then release."; exit 1; }
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
